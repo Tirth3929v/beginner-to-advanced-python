@@ -70,24 +70,32 @@ def test_game_endpoints():
 
 def run_project():
     banner()
-    print("Choose an action:")
-    print(" 1) Run Advanced Decorators Exercises (*args, **kwargs, Auth Guard)")
-    print(" 2) Run Automated Higher-Lower TestClient Game Simulation")
-    print(" 3) Launch Live Flask Higher-Lower Web Game (http://127.0.0.1:5000)")
-    print(" 4) Exit")
+    while True:
+        print("\nChoose an action:")
+        print(" 1) Run Advanced Decorators Exercises (*args, **kwargs, Auth Guard)")
+        print(" 2) Run Automated Higher-Lower TestClient Game Simulation")
+        print(" 3) Launch Live Flask Higher-Lower Web Game (http://127.0.0.1:5000)")
+        print(" 4) Exit")
 
-    choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
+        choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
 
-    if choice == "1":
-        run_decorator_exercises()
-    elif choice == "2":
-        test_game_endpoints()
-    elif choice == "3":
-        print(f"\n🎯 Current Secret Number is: {get_secret()}")
-        print("🌐 Starting Flask Web Game on http://127.0.0.1:5000 ... (Press Ctrl+C to stop)")
-        app.run(debug=False, port=5000)
-    else:
-        print("Exiting. Happy coding!")
+        if choice == "1":
+            run_decorator_exercises()
+        elif choice == "2":
+            test_game_endpoints()
+        elif choice == "3":
+            current_secret = reset_secret()
+            print(f"\n🎯 Initialized Fresh Secret Number: {current_secret}")
+            print("🌐 Starting Flask Web Game on http://127.0.0.1:5000 ... (Press Ctrl+C to return to menu)")
+            try:
+                app.run(debug=False, port=5000, use_reloader=False)
+            except KeyboardInterrupt:
+                print("\n🛑 Flask server stopped. Returning to menu.")
+        elif choice == "4":
+            print("Exiting. Happy coding!")
+            break
+        else:
+            print("❌ Invalid selection. Please choose 1, 2, 3, or 4.")
 
 
 def main():

@@ -34,44 +34,74 @@ def banner():
 
 def run_project():
     banner()
-    print("Choose an execution mode:")
-    print(" 1) Run Interactive Bandwidth SLA Audit & Tweet Simulation (Safe, Offline)")
-    print(" 2) Launch Live Speedtest & Twitter Automation via Chrome WebDriver")
-    print(" 3) Exit")
+    while True:
+        print("\nChoose an execution mode:")
+        print(" 1) Run Interactive Bandwidth SLA Audit & Tweet Simulation (Safe, Offline)")
+        print(" 2) Launch Live Speedtest & Twitter Automation via Chrome WebDriver")
+        print(" 3) Exit")
 
-    choice = input("\nEnter choice (1-3) [default: 1]: ").strip() or "1"
+        choice = input("\nEnter choice (1-3) [default: 1]: ").strip() or "1"
 
-    if choice == "1":
-        down_in = input("Enter your promised download speed (Mbps) [default: 150]: ").strip() or "150"
-        up_in = input("Enter your promised upload speed (Mbps) [default: 25]: ").strip() or "25"
-        isp_in = input("Enter your ISP Twitter handle (e.g. Comcast, ATTHelp) [default: Comcast]: ").strip() or "Comcast"
+        if choice == "1":
+            down_in = input("Enter your promised download speed (Mbps) [default: 150]: ").strip() or "150"
+            up_in = input("Enter your promised upload speed (Mbps) [default: 25]: ").strip() or "25"
+            isp_in = (input("Enter your ISP Twitter handle (e.g. Comcast, ATTHelp) [default: Comcast]: ").strip() or "Comcast").lstrip("@")
 
-        try:
-            p_down = float(down_in)
-            p_up = float(up_in)
-        except ValueError:
-            p_down, p_up = 150.0, 25.0
-
-        bot = InternetSpeedTwitterBot(promised_down=p_down, promised_up=p_up, isp_handle=isp_in)
-        bot.simulate_test(force_throttle=True)
-
-    elif choice == "2":
-        bot = InternetSpeedTwitterBot(headless=False)
-        print("\nAttempting to connect to Chrome WebDriver...")
-        if bot.init_driver():
             try:
-                down, up = bot.live_get_internet_speed()
-                if down < bot.promised_down or up < bot.promised_up:
-                    bot.live_tweet_at_provider()
-                else:
-                    print("Speed is within acceptable limits. No tweet sent.")
-            finally:
-                bot.close()
-        else:
-            print("Chrome WebDriver unavailable. Running simulation mode instead...")
+                p_down = float(down_in)
+                p_up = float(up_in)
+            except ValueError:
+                p_down, p_up = 150.0, 25.0
+
+            bot = InternetSpeedTwitterBot(promised_down=p_down, promised_up=p_up, isp_handle=isp_in)
             bot.simulate_test(force_throttle=True)
-    else:
-        print("Exiting. Happy coding!")
+
+        elif choice == "2":
+            down_in = input("Enter your promised download speed (Mbps) [default: 150]: ").strip() or "150"
+            up_in = input("Enter your promised upload speed (Mbps) [default: 25]: ").strip() or "25"
+            isp_in = (input("Enter your ISP Twitter handle (e.g. Comcast, ATTHelp) [default: Comcast]: ").strip() or "Comcast").lstrip("@")
+
+            try:
+                p_down = float(down_in)
+                p_up = float(up_in)
+            except ValueError:
+                p_down, p_up = 150.0, 25.0
+
+            tw_user = input("Enter Twitter/X email or username (leave blank to skip tweeting): ").strip()
+            tw_pass = input("Enter Twitter/X password (leave blank if skipping): ").strip() if tw_user else ""
+
+            bot = InternetSpeedTwitterBot(
+                promised_down=p_down,
+                promised_up=p_up,
+                isp_handle=isp_in,
+                twitter_user=tw_user,
+                twitter_pass=tw_pass,
+                headless=False,
+            )
+            print("\nAttempting to connect to Chrome WebDriver...")
+            if bot.init_driver():
+                try:
+                    down, up = bot.live_get_internet_speed()
+                    if down == 0.0 and up == 0.0:
+                        print("⚠️ Could not measure speed. Live test was inconclusive.")
+                    elif down < bot.promised_down or up < bot.promised_up:
+                        print(f"\n🚨 SLA Breach! Speed is below SLA (Down: {down:.2f}/{p_down} Mbps, Up: {up:.2f}/{p_up} Mbps).")
+                        if tw_user and tw_pass:
+                            bot.live_tweet_at_provider()
+                        else:
+                            print("ℹ️ Twitter credentials omitted; skipping automated tweet dispatch.")
+                    else:
+                        print(f"\n🎉 Speeds are within acceptable limits (Down: {down:.2f} Mbps, Up: {up:.2f} Mbps). No tweet sent.")
+                finally:
+                    bot.close()
+            else:
+                print("Chrome WebDriver unavailable. Running simulation mode instead...")
+                bot.simulate_test(force_throttle=True)
+        elif choice == "3":
+            print("Exiting. Happy coding!")
+            break
+        else:
+            print("❌ Invalid selection. Please choose 1, 2, or 3.")
 
 
 def main():

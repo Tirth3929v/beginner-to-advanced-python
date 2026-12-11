@@ -34,48 +34,52 @@ def banner():
 
 def run_project():
     banner()
-    print("Choose an execution mode:")
-    print(" 1) Run Scraping, Sanitization & Form Submission Simulation (Safe, Offline)")
-    print(" 2) Scrape Live Clone & Export CSV Only (No Browser Needed)")
-    print(" 3) Launch Live Scraping + Selenium Google Form Automation")
-    print(" 4) Exit")
+    while True:
+        print("\nChoose an execution mode:")
+        print(" 1) Run Scraping, Sanitization & Form Submission Simulation (Safe, Offline)")
+        print(" 2) Scrape Live Clone & Export CSV Only (No Browser Needed)")
+        print(" 3) Launch Live Scraping + Selenium Google Form Automation")
+        print(" 4) Exit")
 
-    choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
+        choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
 
-    if choice == "1":
-        count = input("Enter number of listings to process [default: 4]: ").strip() or "4"
-        try:
-            n = max(1, min(int(count), 20))
-        except ValueError:
-            n = 4
-        RentalResearcher.run_simulation(max_entries=n)
-
-    elif choice == "2":
-        bot = RentalResearcher()
-        bot.scrape_listings()
-        out = bot.export_csv("rentals_export.csv")
-        print(f"\n✨ Export complete! Open '{out}' in Excel or Google Sheets.")
-
-    elif choice == "3":
-        form_url = input("Enter your Google Form URL: ").strip()
-        if not form_url:
-            print("No URL provided. Running simulation instead...")
-            RentalResearcher.run_simulation(max_entries=4)
-            return
-
-        bot = RentalResearcher(google_form_url=form_url)
-        bot.scrape_listings()
-        bot.export_csv()
-        print("\nAttempting to connect to Chrome WebDriver...")
-        if bot.init_driver(headless=False):
+        if choice == "1":
+            count = input("Enter number of listings to process [default: 4]: ").strip() or "4"
             try:
-                bot.live_fill_form(form_url)
-            finally:
-                bot.close()
+                n = max(1, min(int(count), 20))
+            except ValueError:
+                n = 4
+            RentalResearcher.run_simulation(max_entries=n)
+
+        elif choice == "2":
+            bot = RentalResearcher()
+            bot.scrape_listings()
+            out = bot.export_csv("rentals_export.csv")
+            print(f"\n✨ Export complete! Open '{out}' in Excel or Google Sheets.")
+
+        elif choice == "3":
+            form_url = input("Enter your Google Form URL: ").strip()
+            if not form_url:
+                print("No URL provided. Running simulation instead...")
+                RentalResearcher.run_simulation(max_entries=4)
+                continue
+
+            bot = RentalResearcher(google_form_url=form_url)
+            bot.scrape_listings()
+            bot.export_csv()
+            print("\nAttempting to connect to Chrome WebDriver...")
+            if bot.init_driver(headless=False):
+                try:
+                    bot.live_fill_form(form_url)
+                finally:
+                    bot.close()
+            else:
+                print("Chrome WebDriver unavailable.")
+        elif choice == "4":
+            print("Exiting. Happy coding!")
+            break
         else:
-            print("Chrome WebDriver unavailable.")
-    else:
-        print("Exiting. Happy coding!")
+            print("❌ Invalid selection. Please choose 1, 2, 3, or 4.")
 
 
 def main():

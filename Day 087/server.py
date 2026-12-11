@@ -160,4 +160,7 @@ def create_app(test_config: Optional[dict] = None) -> Flask:
 if __name__ == "__main__":
     app = create_app()
     print("🚀 Cafe & WiFi directory server running at http://127.0.0.1:5000")
-    app.run(debug=True, port=5000)
+    try:
+        app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
+    except KeyboardInterrupt:
+        print("\n🛑 Server stopped.")

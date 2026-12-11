@@ -66,8 +66,10 @@ def display_top_themes(analyzer: LegoAnalyzer):
 def export_charts(analyzer: LegoAnalyzer):
     print("\n🎨 Generating dual-axis evolution chart with Matplotlib...")
     out_path = analyzer.export_lego_charts("lego_evolution.png")
-    print("✅ Successfully exported chart to:")
-    print(f"   file:///{out_path.replace(os.sep, '/')}\n")
+    out_path_2 = analyzer.export_lego_charts("lego_evolution_2.png")
+    print("✅ Successfully exported charts to:")
+    print(f"   • file:///{out_path.replace(os.sep, '/')}")
+    print(f"   • file:///{out_path_2.replace(os.sep, '/')}\n")
 
 
 def run_automated_tests():

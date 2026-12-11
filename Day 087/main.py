@@ -129,8 +129,11 @@ def run_server():
     print(" 🚀 STARTING CAFE & WIFI DIRECTORY SERVER")
     print("=" * 70)
     print(" 🌐 URL: http://127.0.0.1:5000")
-    print(" Press Ctrl+C in your terminal to shut down the server.\n")
-    app.run(debug=True, port=5000)
+    print(" Press Ctrl+C in your terminal to stop the server and return to menu.\n")
+    try:
+        app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
+    except KeyboardInterrupt:
+        print("\n🛑 Server stopped. Returning to CLI menu...\n")
 
 
 def main():
@@ -150,7 +153,6 @@ def main():
             search_cafes_cli()
         elif choice == "3":
             run_server()
-            break
         elif choice == "4":
             run_automated_tests()
         elif choice in ("5", "exit", "quit", "q"):

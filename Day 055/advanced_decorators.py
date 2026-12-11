@@ -4,7 +4,16 @@ Implements logging and authentication decorators demonstrating variable-length
 positional and keyword argument interception.
 """
 
+import sys
 from functools import wraps
+
+# Ensure UTF-8 output encoding for Windows terminals
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 
 def logging_decorator(fn):
@@ -47,9 +56,39 @@ def is_authenticated_decorator(fn):
     return wrapper
 
 
+# HTML Styling Decorators (Day 55 Interactive Exercise)
+def make_bold(fn):
+    """Wraps the function's string return value with <b> tags."""
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        return f"<b>{fn(*args, **kwargs)}</b>"
+    return wrapper
+
+
+def make_emphasis(fn):
+    """Wraps the function's string return value with <em> tags."""
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        return f"<em>{fn(*args, **kwargs)}</em>"
+    return wrapper
+
+
+def make_underlined(fn):
+    """Wraps the function's string return value with <u> tags."""
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        return f"<u>{fn(*args, **kwargs)}</u>"
+    return wrapper
+
+
 @logging_decorator
-def multiply_numbers(a: int, b: int, c: int = 1) -> int:
-    return a * b * c
+def multiply_numbers(*args, **kwargs) -> int:
+    result = 1
+    for num in args:
+        result *= num
+    for _, val in kwargs.items():
+        result *= val
+    return result
 
 
 @is_authenticated_decorator
@@ -57,6 +96,13 @@ def create_blog_post(user: User, title: str) -> str:
     msg = f"Post '{title}' successfully published by {user.name}!"
     print(f"✅ {msg}")
     return msg
+
+
+@make_bold
+@make_emphasis
+@make_underlined
+def greet(name: str = "World") -> str:
+    return f"Hello, {name}!"
 
 
 def run_decorator_exercises():
@@ -78,3 +124,10 @@ def run_decorator_exercises():
 
     print("\nAttempting publish as authenticated user Bob:")
     create_blog_post(admin, "Flask Mastery in 100 Days")
+
+    print("\n" + "=" * 65)
+    print(" 🧪 EXERCISE 3: HTML Formatting Decorators (Stacked: bold + emphasis + underline)")
+    print("=" * 65)
+    styled_output = greet("Flask Explorer")
+    print(f"Original Text : 'Hello, Flask Explorer!'")
+    print(f"Decorated HTML: {styled_output}")

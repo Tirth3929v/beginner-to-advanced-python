@@ -82,20 +82,27 @@ def test_wtf_endpoints():
 
 def run_project():
     banner()
-    print("Choose an action:")
-    print(" 1) Run Automated WTForms & CSRF Security Simulation")
-    print(" 2) Launch Live Flask-WTF Server (http://127.0.0.1:5000)")
-    print(" 3) Exit")
+    while True:
+        print("\nChoose an action:")
+        print(" 1) Run Automated WTForms & CSRF Security Simulation")
+        print(" 2) Launch Live Flask-WTF Server (http://127.0.0.1:5000)")
+        print(" 3) Exit")
 
-    choice = input("\nEnter choice (1-3) [default: 1]: ").strip() or "1"
+        choice = input("\nEnter choice (1-3) [default: 1]: ").strip() or "1"
 
-    if choice == "1":
-        test_wtf_endpoints()
-    elif choice == "2":
-        print("\n🌐 Starting Flask-WTF Security Server on http://127.0.0.1:5000 ... (Press Ctrl+C to stop)")
-        app.run(debug=False, port=5000)
-    else:
-        print("Exiting. Happy coding!")
+        if choice == "1":
+            test_wtf_endpoints()
+        elif choice == "2":
+            print("\n🌐 Starting Flask-WTF Security Server on http://127.0.0.1:5000 ... (Press Ctrl+C to return to menu)")
+            try:
+                app.run(debug=False, port=5000, use_reloader=False)
+            except KeyboardInterrupt:
+                print("\n🛑 Flask server stopped. Returning to menu.")
+        elif choice == "3":
+            print("Exiting. Happy coding!")
+            break
+        else:
+            print("❌ Invalid selection. Please choose 1, 2, or 3.")
 
 
 def main():

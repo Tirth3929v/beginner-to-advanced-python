@@ -27,7 +27,8 @@ def run_selenium_bot(duration_seconds: int = 60):
     try:
         from selenium import webdriver
         from selenium.webdriver.common.by import By
-        from selenium.webdriver.chrome.service import Service
+        from selenium.webdriver.support.ui import WebDriverWait
+        from selenium.webdriver.support import expected_conditions as EC
     except ImportError:
         print("⚠️ Selenium is not installed in this environment.")
         print("Launching the high-speed Terminal Game Bot simulation instead!\n")
@@ -41,7 +42,9 @@ def run_selenium_bot(duration_seconds: int = 60):
         driver = webdriver.Chrome(options=options)
         driver.get(COOKIE_GAME_URL)
 
-        cookie = driver.find_element(By.ID, "cookie")
+        # Explicit Wait: wait up to 10 seconds for the cookie element to become clickable
+        wait = WebDriverWait(driver, 10)
+        cookie = wait.until(EC.element_to_be_clickable((By.ID, "cookie")))
         items = driver.find_elements(By.CSS_SELECTOR, "#store div")
         item_ids = [item.get_attribute("id") for item in items]
 

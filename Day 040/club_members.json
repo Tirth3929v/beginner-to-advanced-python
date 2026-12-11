@@ -13,5 +13,10 @@
         "firstName": "Liam",
         "lastName": "Davies",
         "email": "liam.traveler@example.com"
+    },
+    {
+        "firstName": "Tirth",
+        "lastName": "Patel",
+        "email": "tirthpatek82032@gmail.com"
     }
 ]

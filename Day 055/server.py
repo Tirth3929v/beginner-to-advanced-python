@@ -3,8 +3,17 @@ Day 55: Higher or Lower Number Guessing Flask Web Game
 Parses URL path variables (<int:guess>) and renders dynamic HTML/Giphy responses.
 """
 
+import sys
 import random
 from flask import Flask
+
+# Ensure UTF-8 output encoding for Windows terminals
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 app = Flask(__name__)
 
@@ -103,21 +112,25 @@ def home():
 
 @app.route("/<int:guess>")
 def check_guess(guess: int):
+    current = get_secret()
     if guess < 0 or guess > 9:
+        print(f"⚠️ [Server Event] Out-of-bounds guess: {guess}")
         return render_page(
             title="⚠️ Out of Bounds!",
             subtitle="Please pick an integer strictly between 0 and 9.",
             color="#f59e0b",
             gif_url="https://media.giphy.com/media/l2JehQ2GitHGdVG9y/giphy.gif"
         )
-    elif guess < secret_number:
+    elif guess < current:
+        print(f"📉 [Server Event] Guess: {guess} | Target: {current} -> Too Low")
         return render_page(
             title="📉 Too low, try again!",
             subtitle=f"You guessed {guess}. The secret number is higher!",
             color="#ec4899",
             gif_url="https://media.giphy.com/media/jD4DwBtqPXRXa/giphy.gif"
         )
-    elif guess > secret_number:
+    elif guess > current:
+        print(f"📈 [Server Event] Guess: {guess} | Target: {current} -> Too High")
         return render_page(
             title="📈 Too high, try again!",
             subtitle=f"You guessed {guess}. The secret number is lower!",
@@ -125,6 +138,7 @@ def check_guess(guess: int):
             gif_url="https://media.giphy.com/media/3o6ZtaO9BZHcOjmErm/giphy.gif"
         )
     else:
+        print(f"🎉 [Server Event] Guess: {guess} | Target: {current} -> BINGO! Correct Guess!")
         return render_page(
             title="🎉 You found me! BINGO!",
             subtitle=f"Spot on! {guess} was the secret number! Amazing deduction skills.",
@@ -136,6 +150,7 @@ def check_guess(guess: int):
 @app.route("/reset")
 def reset_game():
     new_num = reset_secret()
+    print(f"🔄 [Server Event] Game Reset! Fresh Secret Number generated: {new_num}")
     return render_page(
         title="🔄 Game Reset Successfully!",
         subtitle="A fresh secret number has been chosen. Make your guess!",

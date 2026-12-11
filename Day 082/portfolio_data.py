@@ -14,7 +14,7 @@ PROFILE = {
         {"name": "Flask & Jinja2", "level": "Advanced", "category": "Web"},
         {"name": "SQLAlchemy 2.0 ORM", "level": "Advanced", "category": "Database"},
         {"name": "Pandas & NumPy", "level": "Expert", "category": "Data Science"},
-        {"name": "Scikit-Learn (ML)", "level": "Advanced", "category": "Machine Learning"},
+        {"name": "Scikit-Learn (ML)", "level": "Advanced", "category": "ML & AI"},
         {"name": "Matplotlib & Seaborn", "level": "Advanced", "category": "Data Viz"},
         {"name": "Plotly Express", "level": "Advanced", "category": "Data Viz"},
         {"name": "RESTful API Design", "level": "Expert", "category": "Web"},

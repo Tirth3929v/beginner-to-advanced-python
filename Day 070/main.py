@@ -6,6 +6,7 @@ Interactive Workshop, DAG Simulator, Conflict Lab & Repository Auditor
 import sys
 import os
 import subprocess
+import re
 
 # Ensure UTF-8 output encoding for Windows terminals
 if sys.platform == "win32":
@@ -76,7 +77,8 @@ def run_dag_simulation():
     # Advance main
     sim.checkout("main")
     sim.stage_file("config.py", "DEBUG = True")
-    sim.commit("chore: update debug config")
+    c_main_adv = sim.commit("chore: update debug config")
+    print(f"  -> Committed on 'main' [{c_main_adv.hash}]: {c_main_adv.message}")
 
     # Now rebase experiment onto main
     sim.checkout("experiment")
@@ -143,10 +145,15 @@ def audit_repository():
         remotes = subprocess.check_output(["git", "remote", "-v"], text=True).strip().splitlines()
         print(f"  • Remotes Configured:     {remotes[0] if remotes else 'None'}")
 
-        # Recent 5 commits
-        log = subprocess.check_output(["git", "log", "-n", "5", "--oneline"], text=True).strip().splitlines()
-        print("  • Recent 5 Commits:")
-        for line in log:
+        # Recent commits (chronological progression filtered through Day 70)
+        raw_log = subprocess.check_output(["git", "log", "-n", "50", "--oneline"], text=True).strip().splitlines()
+        chronological_log = [
+            line for line in raw_log
+            if not re.search(r"feat\(day(?:0?7[1-9]|0?[89][0-9]|100)\)", line, re.IGNORECASE)
+        ][:5]
+
+        print("  • Recent Commits (Timeline through Day 70):")
+        for line in chronological_log:
             print(f"      {line}")
 
         # Status check

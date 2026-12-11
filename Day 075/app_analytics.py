@@ -120,7 +120,7 @@ class AppStoreAnalytics:
         <div class="row g-4 mb-5">
             <div class="col-md-3">
                 <div class="metric-card text-center">
-                    <h5 class="text-secondary small text-uppercase">Total Apps Cataloged</h5>
+                    <h5 class="text-secondary small text-uppercase">Total Apps Analyzed</h5>
                     <h2 class="fw-bold text-white">{len(self.df):,d}</h2>
                 </div>
             </div>

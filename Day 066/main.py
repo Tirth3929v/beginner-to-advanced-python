@@ -61,24 +61,26 @@ def test_rest_api():
             "has_wifi": True,
             "has_sockets": True,
             "can_take_calls": True,
-            "coffee_price": "€3.40"
+            "coffee_price": "$3.40"
         }
         r_post = client.post("/add", json=new_cafe_payload)
         new_id = r_post.get_json()["response"]["id"]
         print(f"   ✅ [POST /add] Status {r_post.status_code} (Created cafe ID #{new_id}: 'Octane Coding Hub')")
 
-        # 5. PATCH /update-price/<id>
-        r_patch = client.patch(f"/update-price/{new_id}?new_price=%E2%82%AC3.95")
-        print(f"   ✅ [PATCH /update-price/{new_id}] Status {r_patch.status_code} (Updated coffee price to €3.95)")
+        # 5. PATCH /update-price/<id> (Testing both Query Param and JSON Body)
+        r_patch_query = client.patch(f"/update-price/{new_id}?new_price=$3.95")
+        print(f"   ✅ [PATCH /update-price/{new_id} - Query Param] Status {r_patch_query.status_code} (Updated coffee price to $3.95)")
+        r_patch_json = client.patch(f"/update-price/{new_id}", json={"new_price": "$4.20"})
+        print(f"   ✅ [PATCH /update-price/{new_id} - JSON Body] Status {r_patch_json.status_code} (Updated coffee price to $4.20)")
 
         # 6. DELETE (Unauthorized - 403 Forbidden check)
         r_del_unauth = client.delete(f"/report-closed/{new_id}?api-key=WrongKey")
         print(f"   ✅ [DELETE /report-closed - Invalid Key] Status {r_del_unauth.status_code} (Verified 403 Forbidden)")
         assert r_del_unauth.status_code == 403
 
-        # 7. DELETE (Authorized - 200 OK)
-        r_del_auth = client.delete(f"/report-closed/{new_id}?api-key={API_KEY_SECRET}")
-        print(f"   ✅ [DELETE /report-closed - Valid Key] Status {r_del_auth.status_code} (Verified 200 OK record deletion)")
+        # 7. DELETE (Authorized via Header Auth - 200 OK)
+        r_del_auth = client.delete(f"/report-closed/{new_id}", headers={"api-key": API_KEY_SECRET})
+        print(f"   ✅ [DELETE /report-closed - Header Auth] Status {r_del_auth.status_code} (Verified 200 OK record deletion)")
         assert r_del_auth.status_code == 200
 
     print("\n✨ All RESTful API endpoints and security guards verified with 100% test coverage!")
@@ -95,23 +97,30 @@ def inspect_cafes():
 
 def run_project():
     banner()
-    print("Choose an action:")
-    print(" 1) Run Automated RESTful API Test Suite (GET, POST, PATCH, DELETE, 403 Auth)")
-    print(" 2) Inspect Registered Cafes Database")
-    print(" 3) Launch Live RESTful API Server (http://127.0.0.1:5000)")
-    print(" 4) Exit")
+    while True:
+        print("\nChoose an action:")
+        print(" 1) Run Automated RESTful API Test Suite (GET, POST, PATCH, DELETE, 403 Auth)")
+        print(" 2) Inspect Registered Cafes Database")
+        print(" 3) Launch Live RESTful API Server (http://127.0.0.1:5000)")
+        print(" 4) Exit")
 
-    choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
+        choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
 
-    if choice == "1":
-        test_rest_api()
-    elif choice == "2":
-        inspect_cafes()
-    elif choice == "3":
-        print("\n🌐 Starting RESTful API Server on http://127.0.0.1:5000 ... (Press Ctrl+C to stop)")
-        app.run(debug=False, port=5000)
-    else:
-        print("Exiting. Happy coding!")
+        if choice == "1":
+            test_rest_api()
+        elif choice == "2":
+            inspect_cafes()
+        elif choice == "3":
+            print("\n🌐 Starting RESTful API Server on http://127.0.0.1:5000 ... (Press Ctrl+C to return to menu)")
+            try:
+                app.run(debug=False, port=5000, use_reloader=False)
+            except KeyboardInterrupt:
+                print("\n🛑 Flask server stopped. Returning to menu.")
+        elif choice == "4":
+            print("Exiting. Happy coding!")
+            break
+        else:
+            print("❌ Invalid selection. Please choose 1, 2, 3, or 4.")
 
 
 def main():

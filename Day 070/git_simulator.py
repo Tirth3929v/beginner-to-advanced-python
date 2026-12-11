@@ -10,7 +10,7 @@ Models Git's content-addressable storage and Directed Acyclic Graph (DAG) for:
 
 import hashlib
 import time
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Set
 
 
 class Commit:
@@ -103,6 +103,29 @@ class GitSimulator:
             queue.extend(self.commits[curr].parents)
         return False
 
+    def find_common_ancestor(self, hash1: str, hash2: str) -> Optional[str]:
+        """Finds the lowest common ancestor (merge base) between two commits using BFS."""
+        visited1: Set[str] = set()
+        queue = [hash1]
+        while queue:
+            curr = queue.pop(0)
+            if curr in visited1 or curr not in self.commits:
+                continue
+            visited1.add(curr)
+            queue.extend(self.commits[curr].parents)
+
+        queue = [hash2]
+        visited2: Set[str] = set()
+        while queue:
+            curr = queue.pop(0)
+            if curr in visited1:
+                return curr
+            if curr in visited2 or curr not in self.commits:
+                continue
+            visited2.add(curr)
+            queue.extend(self.commits[curr].parents)
+        return None
+
     def merge(self, source_branch: str) -> Tuple[str, Optional[Commit]]:
         """
         Merges source_branch into current HEAD branch.
@@ -127,25 +150,40 @@ class GitSimulator:
             self.staging_area = dict(self.commits[source_hash].snapshot)
             return f"Fast-forward merge: {current_branch} -> {source_hash}", self.commits[source_hash]
 
-        # Three-Way Merge
-        # Check for conflicts
+        # Three-Way Merge with Common Ancestor (Merge Base) resolution
+        base_hash = self.find_common_ancestor(target_hash, source_hash)
+        base_snap = self.commits[base_hash].snapshot if base_hash and base_hash in self.commits else {}
+
         target_snap = self.commits[target_hash].snapshot
         source_snap = self.commits[source_hash].snapshot
-        merged_snap = dict(target_snap)
+        merged_snap: Dict[str, str] = {}
         has_conflict = False
 
-        for fname, s_content in source_snap.items():
-            if fname in target_snap and target_snap[fname] != s_content:
+        all_files = set(target_snap.keys()).union(source_snap.keys())
+        for fname in sorted(all_files):
+            t_content = target_snap.get(fname)
+            s_content = source_snap.get(fname)
+            b_content = base_snap.get(fname)
+
+            if t_content == s_content:
+                if t_content is not None:
+                    merged_snap[fname] = t_content
+            elif t_content == b_content and s_content is not None:
+                # Target branch didn't modify it; adopt source branch update
+                merged_snap[fname] = s_content
+            elif s_content == b_content and t_content is not None:
+                # Source branch didn't modify it; keep target branch update
+                merged_snap[fname] = t_content
+            else:
+                # Both branches modified file differently from merge base -> CONFLICT
                 has_conflict = True
                 merged_snap[fname] = (
                     f"<<<<<<< HEAD ({current_branch})\n"
-                    f"{target_snap[fname]}\n"
+                    f"{t_content if t_content is not None else ''}\n"
                     f"=======\n"
-                    f"{s_content}\n"
+                    f"{s_content if s_content is not None else ''}\n"
                     f">>>>>>> {source_branch}"
                 )
-            else:
-                merged_snap[fname] = s_content
 
         if has_conflict:
             self.staging_area = merged_snap
@@ -200,14 +238,32 @@ class GitSimulator:
         self.branches[current_branch] = new_base
         return True, f"Successfully rebased {len(branch_commits)} commit(s) onto '{upstream_branch}'."
 
-    def render_graph(self) -> str:
+    def get_reachable_commit_hashes(self) -> Set[str]:
+        """Traverses backwards from all branch pointers and current HEAD to find all reachable commits."""
+        reachable: Set[str] = set()
+        frontier: List[str] = list(self.branches.values())
+        head_commit = self.get_head_commit_hash()
+        if head_commit:
+            frontier.append(head_commit)
+
+        while frontier:
+            curr_hash = frontier.pop()
+            if curr_hash in reachable or curr_hash not in self.commits:
+                continue
+            reachable.add(curr_hash)
+            frontier.extend(self.commits[curr_hash].parents)
+        return reachable
+
+    def render_graph(self, include_dangling: bool = False) -> str:
         """Renders an ASCII visualization of the commit DAG and branch pointers."""
         lines = []
         lines.append("🌿 Git Commit Graph (DAG):")
         lines.append("-" * 65)
 
-        # Inverted commit list by dependency order
-        ordered = list(self.commits.values())
+        # Only render reachable commits from branch tips and HEAD (standard git log behavior)
+        reachable = self.get_reachable_commit_hashes() if not include_dangling else set(self.commits.keys())
+        ordered = [c for c in self.commits.values() if c.hash in reachable]
+
         for c in reversed(ordered):
             # Identify pointing branch pointers
             pointers = []

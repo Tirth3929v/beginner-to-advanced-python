@@ -38,6 +38,15 @@ def test_auth_lifecycle():
     """Runs automated end-to-end verification of all authentication scenarios."""
     print("🧪 Running Automated Authentication Lifecycle via Flask TestClient...\n")
 
+    # Clean up test user if already present from previous runs to ensure repeatable tests
+    with app.app_context():
+        existing_test = db.session.execute(
+            db.select(User).where(User.email == "sarah@resistance.net")
+        ).scalar()
+        if existing_test:
+            db.session.delete(existing_test)
+            db.session.commit()
+
     with app.test_client() as client:
         # 1. Access protected route unauthenticated (should redirect to /login)
         r_prot = client.get("/secrets")
@@ -108,23 +117,35 @@ def inspect_users():
 
 def run_project():
     banner()
-    print("Choose an action:")
-    print(" 1) Run Automated Authentication & Cryptographic Hashing Verification")
-    print(" 2) Inspect Registered Users Database (Hashed Credentials)")
-    print(" 3) Launch Live Flask-Login Server (http://127.0.0.1:5000)")
-    print(" 4) Exit")
+    while True:
+        print("\nChoose an action:")
+        print(" 1) Run Automated Authentication & Cryptographic Hashing Verification")
+        print(" 2) Inspect Registered Users Database (Hashed Credentials)")
+        print(" 3) Launch Live Flask-Login Server (http://127.0.0.1:5000)")
+        print(" 4) Exit")
 
-    choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
+        choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
 
-    if choice == "1":
-        test_auth_lifecycle()
-    elif choice == "2":
-        inspect_users()
-    elif choice == "3":
-        print("\n🌐 Starting Flask-Login Auth Server on http://127.0.0.1:5000 ... (Press Ctrl+C to stop)")
-        app.run(debug=False, port=5000)
-    else:
-        print("Exiting. Happy coding!")
+        if choice == "1":
+            try:
+                test_auth_lifecycle()
+            except AssertionError as err:
+                print(f"\n❌ Test assertion failed: {err}")
+            except Exception as err:
+                print(f"\n❌ Unexpected error during test: {err}")
+        elif choice == "2":
+            inspect_users()
+        elif choice == "3":
+            print("\n🌐 Starting Flask-Login Auth Server on http://127.0.0.1:5000 ... (Press Ctrl+C to return to menu)")
+            try:
+                app.run(debug=False, port=5000, use_reloader=False)
+            except KeyboardInterrupt:
+                print("\n🛑 Flask server stopped. Returning to menu.")
+        elif choice == "4":
+            print("Exiting. Happy coding!")
+            break
+        else:
+            print("❌ Invalid selection. Please choose 1, 2, 3, or 4.")
 
 
 def main():

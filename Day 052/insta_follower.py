@@ -44,15 +44,15 @@ class InstaFollower:
         password: str = "",
         headless: bool = False,
     ):
-        self.username = username or os.environ.get("INSTA_USER", "your_insta_user")
-        self.password = password or os.environ.get("INSTA_PASS", "your_insta_pass")
+        self.username = username or os.environ.get("INSTA_USER", "")
+        self.password = password or os.environ.get("INSTA_PASS", "")
         self.headless = headless
         self.driver = None
         self.followed_count = 0
         self.already_following = 0
 
     def init_driver(self) -> bool:
-        """Initializes the Selenium Chrome WebDriver."""
+        """Initializes the Selenium Chrome WebDriver with anti-detection options."""
         try:
             from selenium import webdriver
             from selenium.webdriver.chrome.options import Options
@@ -60,8 +60,19 @@ class InstaFollower:
             options = Options()
             if self.headless:
                 options.add_argument("--headless=new")
+            options.add_experimental_option("detach", True)
             options.add_argument("--disable-notifications")
-            options.add_argument("--window-size=1280,900")
+            options.add_argument("--window-size=1920,1080")
+            options.add_argument("--disable-gpu")
+            options.add_argument("--no-sandbox")
+            options.add_argument("--disable-dev-shm-usage")
+            options.add_argument("--disable-blink-features=AutomationControlled")
+            options.add_experimental_option("excludeSwitches", ["enable-automation"])
+            options.add_experimental_option("useAutomationExtension", False)
+            options.add_argument(
+                "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            )
             options.add_argument("--log-level=3")
 
             self.driver = webdriver.Chrome(options=options)
@@ -80,8 +91,12 @@ class InstaFollower:
             self.driver = None
 
     def live_login(self) -> bool:
-        """Authenticates on Instagram via Selenium."""
+        """Authenticates on Instagram via Selenium using explicit waits and robust locators."""
         if not self.driver:
+            return False
+
+        if not self.username or not self.password:
+            print("⚠️ Instagram credentials missing. Set INSTA_USER and INSTA_PASS or enter them when prompted.")
             return False
 
         from selenium.webdriver.common.by import By
@@ -91,41 +106,89 @@ class InstaFollower:
 
         print("🌐 Navigating to https://www.instagram.com/accounts/login/ ...")
         self.driver.get("https://www.instagram.com/accounts/login/")
-        time.sleep(4)
 
         try:
-            # Decline / Accept cookies
-            try:
-                cookie_btn = self.driver.find_element(By.XPATH, '//button[contains(text(), "Allow all cookies") or contains(text(), "Accept")]')
-                cookie_btn.click()
-                time.sleep(1)
-            except Exception:
-                pass
+            # 1. Decline / Accept cookies popup if present
+            cookie_locators = [
+                (By.XPATH, '//button[contains(text(), "Allow all cookies") or contains(text(), "Accept")]'),
+                (By.XPATH, '//button[contains(text(), "Decline optional cookies") or contains(text(), "Only allow essential")]'),
+                (By.CSS_SELECTOR, "button._a9--._ap36._a9_0"),
+                (By.XPATH, '//button[contains(., "Allow")]'),
+            ]
+            for by, sel in cookie_locators:
+                try:
+                    cookie_btn = WebDriverWait(self.driver, 4).until(EC.element_to_be_clickable((by, sel)))
+                    cookie_btn.click()
+                    print("🍪 Handled cookie consent dialog.")
+                    time.sleep(1)
+                    break
+                except Exception:
+                    pass
 
-            # Fill username & password
-            user_input = WebDriverWait(self.driver, 10).until(
+            # 2. Wait explicitly for username and password fields
+            print("🔑 Locating login inputs...")
+            user_input = WebDriverWait(self.driver, 15).until(
                 EC.presence_of_element_located((By.NAME, "username"))
             )
+            user_input.clear()
             user_input.send_keys(self.username)
+            time.sleep(0.5)
 
-            pass_input = self.driver.find_element(By.NAME, "password")
+            pass_input = WebDriverWait(self.driver, 10).until(
+                EC.presence_of_element_located((By.NAME, "password"))
+            )
+            pass_input.clear()
             pass_input.send_keys(self.password)
-            pass_input.send_keys(Keys.ENTER)
-            time.sleep(6)
+            time.sleep(0.5)
 
-            # Dismiss 'Save Your Login Info?' prompt
+            # 3. Click the submit button
             try:
-                not_now_save = self.driver.find_element(By.XPATH, '//button[contains(text(), "Not now") or contains(text(), "Not Now")]')
-                not_now_save.click()
-                time.sleep(2)
+                login_btn = WebDriverWait(self.driver, 10).until(
+                    EC.element_to_be_clickable((By.CSS_SELECTOR, "button[type='submit']"))
+                )
+                login_btn.click()
+            except Exception:
+                pass_input.send_keys(Keys.ENTER)
+
+            print("⏳ Authenticating and awaiting post-login prompts...")
+
+            # 4. Wait for authentication transition (URL change or home feed / dialogs)
+            time.sleep(5)
+
+            # 5. Dismiss 'Save Your Login Info?' prompt
+            try:
+                save_btn_locators = [
+                    (By.XPATH, '//button[contains(text(), "Not now") or contains(text(), "Not Now")]'),
+                    (By.XPATH, '//div[contains(text(), "Not now") or contains(text(), "Not Now")]'),
+                    (By.CSS_SELECTOR, "button._acan._acao._acas"),
+                ]
+                for by, sel in save_btn_locators:
+                    try:
+                        not_now_save = WebDriverWait(self.driver, 6).until(EC.element_to_be_clickable((by, sel)))
+                        not_now_save.click()
+                        print("🔒 Dismissed 'Save Login Info' prompt.")
+                        time.sleep(2)
+                        break
+                    except Exception:
+                        pass
             except Exception:
                 pass
 
-            # Dismiss 'Turn on Notifications' prompt
+            # 6. Dismiss 'Turn on Notifications' prompt
             try:
-                not_now_notif = self.driver.find_element(By.XPATH, '//button[contains(text(), "Not Now")]')
-                not_now_notif.click()
-                time.sleep(2)
+                notif_locators = [
+                    (By.XPATH, '//button[contains(text(), "Not Now") or contains(text(), "Not now")]'),
+                    (By.XPATH, '//div[@role="dialog"]//button[last()]'),
+                ]
+                for by, sel in notif_locators:
+                    try:
+                        not_now_notif = WebDriverWait(self.driver, 6).until(EC.element_to_be_clickable((by, sel)))
+                        not_now_notif.click()
+                        print("🔔 Dismissed 'Turn on Notifications' prompt.")
+                        time.sleep(2)
+                        break
+                    except Exception:
+                        pass
             except Exception:
                 pass
 
@@ -137,7 +200,7 @@ class InstaFollower:
             return False
 
     def live_find_followers(self, target_account: str):
-        """Navigates to target account and opens followers dialog."""
+        """Navigates to target account and opens followers dialog using explicit waits."""
         if not self.driver:
             return
 
@@ -145,54 +208,100 @@ class InstaFollower:
         from selenium.webdriver.support.ui import WebDriverWait
         from selenium.webdriver.support import expected_conditions as EC
 
-        url = f"https://www.instagram.com/{target_account}/"
+        clean_target = target_account.lstrip('@')
+        url = f"https://www.instagram.com/{clean_target}/"
         print(f"🔎 Navigating to target account: {url}")
         self.driver.get(url)
-        time.sleep(4)
+        time.sleep(3)
 
         try:
             # Click followers link
-            followers_link = WebDriverWait(self.driver, 10).until(
-                EC.element_to_be_clickable((By.XPATH, f'//a[contains(@href, "/{target_account}/followers/")]'))
-            )
-            followers_link.click()
-            time.sleep(3)
-            print("📋 Followers dialog opened.")
+            followers_locators = [
+                (By.XPATH, f'//a[contains(@href, "/{clean_target}/followers/")]'),
+                (By.XPATH, '//a[contains(@href, "/followers")]'),
+                (By.XPATH, '//span[contains(., "followers")]/ancestor::a'),
+            ]
+            followers_link = None
+            for by, sel in followers_locators:
+                try:
+                    followers_link = WebDriverWait(self.driver, 10).until(EC.element_to_be_clickable((by, sel)))
+                    break
+                except Exception:
+                    pass
+
+            if followers_link:
+                followers_link.click()
+                # Wait for followers modal to appear
+                WebDriverWait(self.driver, 10).until(
+                    EC.presence_of_element_located((By.XPATH, '//div[@role="dialog"]'))
+                )
+                time.sleep(2)
+                print("📋 Followers dialog opened.")
+            else:
+                print("⚠️ Could not locate followers link on profile.")
         except Exception as e:
             print(f"⚠️ Could not open followers modal: {e}")
 
     def live_follow(self, max_follows: int = 5):
-        """Iterates over follow buttons in the modal dialog."""
+        """Iterates over follow buttons in the modal dialog with rate-limit safety."""
         if not self.driver:
             return
 
         from selenium.webdriver.common.by import By
+        from selenium.webdriver.support.ui import WebDriverWait
+        from selenium.webdriver.support import expected_conditions as EC
         from selenium.common.exceptions import ElementClickInterceptedException
 
         try:
             # Find the scrollable modal container
-            modal = self.driver.find_element(By.XPATH, '//div[@class="_aano"]')
-            for _ in range(2):
-                self.driver.execute_script("arguments[0].scrollTop = arguments[0].scrollHeight", modal)
-                time.sleep(2)
+            modal_locators = [
+                (By.XPATH, '//div[@role="dialog"]//div[contains(@class, "_aano")]'),
+                (By.XPATH, '//div[@role="dialog"]//div[@style and contains(@style, "overflow")]'),
+                (By.XPATH, '//div[@role="dialog"]'),
+            ]
+            modal = None
+            for by, sel in modal_locators:
+                try:
+                    modal = self.driver.find_element(by, sel)
+                    break
+                except Exception:
+                    pass
 
-            buttons = modal.find_elements(By.TAG_NAME, "button")
+            if modal:
+                # Scroll modal to load initial batch of followers
+                for _ in range(2):
+                    self.driver.execute_script("arguments[0].scrollTop = arguments[0].scrollHeight", modal)
+                    time.sleep(1.5)
+
+            # Find follow buttons inside dialog
+            buttons = self.driver.find_elements(
+                By.XPATH,
+                '//div[@role="dialog"]//button[.//div[text()="Follow"] or text()="Follow"]'
+            )
+            print(f"🎯 Found {len(buttons)} candidates with 'Follow' status.")
+
             for btn in buttons:
                 if self.followed_count >= max_follows:
                     break
-                if btn.text == "Follow":
+                try:
+                    self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", btn)
+                    time.sleep(0.5)
+                    btn.click()
+                    self.followed_count += 1
+                    jitter = round(random.uniform(2.5, 5.0), 2)
+                    print(f"[{self.followed_count}/{max_follows}] Followed profile! Rate-limit jitter: {jitter}s...")
+                    time.sleep(jitter)
+                except ElementClickInterceptedException:
+                    # Cancel confirmation popup if triggered
                     try:
-                        btn.click()
-                        self.followed_count += 1
-                        print(f"[{self.followed_count}/{max_follows}] Followed profile! Waiting jitter...")
-                        time.sleep(random.uniform(2.0, 5.0))
-                    except ElementClickInterceptedException:
-                        # Cancel confirmation popup if triggered
-                        try:
-                            cancel_btn = self.driver.find_element(By.XPATH, '//button[contains(text(), "Cancel")]')
-                            cancel_btn.click()
-                        except Exception:
-                            pass
+                        cancel_btn = self.driver.find_element(By.XPATH, '//button[contains(text(), "Cancel")]')
+                        cancel_btn.click()
+                        time.sleep(1)
+                    except Exception:
+                        pass
+                except Exception as e:
+                    print(f"⚠️ Could not click follow button: {e}")
+
         except Exception as e:
             print(f"⚠️ Following loop interrupted: {e}")
 

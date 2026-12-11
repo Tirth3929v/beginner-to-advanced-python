@@ -89,6 +89,8 @@ class BostonHousingPredictor:
         plt.title("Boston Housing: Multivariable Feature Correlation Matrix", fontsize=15, fontweight="bold", pad=15)
         plt.tight_layout()
         plt.savefig(out_path)
+        if out_path.endswith(".png"):
+            plt.savefig(out_path[:-4] + ".jpg", dpi=200)
         plt.close()
         return out_path
 

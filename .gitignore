@@ -5,3 +5,8 @@ __pycache__/
 .idea/
 instance/
 *.db
+
+# Password manager local data files
+Day 029/data.json
+Day 029/data.txt
+Day 030/vault_data.json
