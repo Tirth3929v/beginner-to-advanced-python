@@ -182,7 +182,10 @@ def run_server():
     print("      Password: 12345678")
     print("=" * 76)
     print(" Press Ctrl+C in your terminal to shut down the server.\n")
-    app.run(debug=True, port=5000)
+    try:
+        app.run(debug=False, port=5000, use_reloader=False)
+    except KeyboardInterrupt:
+        print("\n🛑 Flask server stopped. Returning to menu.\n")
 
 
 def main():
@@ -201,7 +204,6 @@ def main():
             inspect_database()
         elif choice == "3":
             run_server()
-            break
         elif choice in ("4", "exit", "quit", "q"):
             print("\n👋 Exiting Clean Blog Capstone. Keep building! 🚀\n")
             break

@@ -20,13 +20,17 @@ if sys.platform == "win32":
 
 
 def explain_selenium_locators():
-    """Prints a reference guide to Selenium 4 element locators."""
+    """Prints a reference guide to Selenium 4 element locators and modern best practices."""
     print("\n" + "=" * 70)
-    print(" 🤖 SELENIUM WEBDRIVER 4 ELEMENT LOCATORS CHEAT SHEET")
+    print(" 🤖 SELENIUM WEBDRIVER 4 ELEMENT LOCATORS & BEST PRACTICES")
     print("=" * 70)
     print("""
  In modern Selenium 4:
    from selenium.webdriver.common.by import By
+   from selenium.webdriver.common.keys import Keys
+   from selenium.webdriver.support.ui import WebDriverWait
+   from selenium.webdriver.support import expected_conditions as EC
+   from selenium.webdriver.support.relative_locator import locate_with
 
  1. By.ID:
     driver.find_element(By.ID, "cookie")
@@ -43,7 +47,14 @@ def explain_selenium_locators():
  5. By.XPATH:
     driver.find_element(By.XPATH, '//*[@id="cookie"]')
 
- 6. Actions:
+ 6. Relative Locators (Selenium 4):
+    driver.find_element(locate_with(By.TAG_NAME, "span").above(buy_button))
+
+ 7. Explicit Waits (WebDriverWait):
+    wait = WebDriverWait(driver, 10)
+    cookie = wait.until(EC.element_to_be_clickable((By.ID, "cookie")))
+
+ 8. Actions:
     element.click()
     element.send_keys("Python", Keys.ENTER)
     element.text

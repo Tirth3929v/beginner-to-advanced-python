@@ -164,10 +164,6 @@ def delete_habit_pixel(date_str: str, username: str = DEFAULT_USERNAME, graph_id
 def print_terminal_heatmap():
     """Renders an ASCII GitHub-style commitment heatmap from recorded days."""
     habits = load_local_habits()
-    print("\n" + "=" * 65)
-    print(" 🟩 HABIT COMMITMENT HEATMAP (PAST 14 DAYS)")
-    print("=" * 65)
-
     today = dt.datetime.now()
     dates = [(today - dt.timedelta(days=i)).strftime("%Y%m%d") for i in range(13, -1, -1)]
 
@@ -184,8 +180,19 @@ def print_terminal_heatmap():
         else:
             tiles.append("🔥")  # High intensity!
 
-    print(" " + " ".join(tiles))
-    print(" " + " ".join([d[4:6] + "/" + d[6:8] for d in dates]))
-    print("=" * 65)
+    # Align each tile directly above its MM/DD date (each column = 6 display characters)
+    # In terminal fonts, emojis are 2 characters wide: 1 space + emoji + 2 spaces = 5 display chars
+    row_tiles = " ".join([f" {t}  " for t in tiles])
+    row_dates = " ".join([f"{d[4:6]}/{d[6:8]}" for d in dates])
+    row_hours = " ".join([f"{float(habits.get(d, {}).get('quantity', 0)):>4.1f}h" for d in dates])
+    width = max(len(row_dates), 83)
+
+    print("\n" + "=" * width)
+    print(" 🟩 HABIT COMMITMENT HEATMAP (PAST 14 DAYS)")
+    print("=" * width)
+    print(row_tiles)
+    print(row_dates)
+    print(row_hours)
+    print("=" * width)
     print(" Legend: ⬜ 0 hrs | 🟨 0-2 hrs | 🟩 2-4 hrs | 🔥 4+ hrs")
     print(f" Cloud Pixela Web Graph URL: https://pixe.la/v1/users/{DEFAULT_USERNAME}/graphs/{DEFAULT_GRAPH_ID}.html\n")

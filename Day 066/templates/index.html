@@ -49,7 +49,7 @@
                         <code class="fs-5 text-info font-mono">/all</code>
                         <span class="text-secondary small ms-auto">Returns 200 OK</span>
                     </div>
-                    <p class="text-secondary mb-3">Retrieves the complete catalogue of all registered laptop-friendly cafes.</p>
+                    <p class="text-secondary mb-3">Retrieves the complete catalog of all registered laptop-friendly cafes.</p>
                     <a href="/all" target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-3">🚀 Try in Browser</a>
                 </div>
 
@@ -71,30 +71,48 @@
                         <code class="fs-5 text-success font-mono">/add</code>
                         <span class="text-secondary small ms-auto">Returns 201 Created</span>
                     </div>
-                    <p class="text-secondary mb-2">Registers a new cafe record. Accepts <code>application/x-www-form-urlencoded</code> or <code>application/json</code>.</p>
-                    <pre class="bg-dark p-3 rounded-3 text-success font-mono small mb-0">curl -X POST http://127.0.0.1:5000/add -d "name=NewTechCafe&location=London&coffee_price=£3.20"</pre>
+                    <p class="text-secondary mb-2">Registers a new cafe record. Accepts <code>application/json</code> (standard) or <code>application/x-www-form-urlencoded</code>.</p>
+                    <pre class="bg-dark p-3 rounded-3 text-success font-mono small mb-0"><span class="text-secondary"># 1. JSON Payload (Recommended)</span>
+curl -X POST http://127.0.0.1:5000/add \
+  -H "Content-Type: application/json" \
+  -d "{\"name\": \"NewTechCafe\", \"location\": \"London\", \"coffee_price\": \"$3.20\"}"
+
+<span class="text-secondary"># 2. Form URL-Encoded Payload</span>
+curl -X POST http://127.0.0.1:5000/add \
+  -d "name=NewTechCafe&location=London&coffee_price=$3.20"</pre>
                 </div>
 
                 <!-- 5. PATCH /update-price/<id> -->
                 <div class="api-card p-4">
                     <div class="d-flex align-items-center gap-3 mb-2">
                         <span class="badge badge-patch px-3 py-2 fw-bold">PATCH</span>
-                        <code class="fs-5 text-warning font-mono">/update-price/{cafe_id}?new_price={price}</code>
-                        <span class="text-secondary small ms-auto">Returns 200 OK or 404</span>
+                        <code class="fs-5 text-warning font-mono">/update-price/{cafe_id}</code>
+                        <span class="text-secondary small ms-auto">Returns 200 OK, 400 Bad Request, or 404</span>
                     </div>
-                    <p class="text-secondary mb-2">Modifies only the <code>coffee_price</code> attribute of an existing cafe record without modifying other fields.</p>
-                    <pre class="bg-dark p-3 rounded-3 text-warning font-mono small mb-0">curl -X PATCH "http://127.0.0.1:5000/update-price/1?new_price=£3.80"</pre>
+                    <p class="text-secondary mb-2">Modifies only the <code>coffee_price</code> attribute. Accepts <code>new_price</code> in the request body (JSON/form data) as well as query parameter <code>?new_price=</code>.</p>
+                    <pre class="bg-dark p-3 rounded-3 text-warning font-mono small mb-0"><span class="text-secondary"># 1. REST Body Payload (Recommended REST standard)</span>
+curl -X PATCH http://127.0.0.1:5000/update-price/1 \
+  -H "Content-Type: application/json" \
+  -d "{\"new_price\": \"$3.80\"}"
+
+<span class="text-secondary"># 2. Query Parameter (Course specification)</span>
+curl -X PATCH "http://127.0.0.1:5000/update-price/1?new_price=$3.80"</pre>
                 </div>
 
                 <!-- 6. DELETE /report-closed/<id> -->
                 <div class="api-card p-4">
                     <div class="d-flex align-items-center gap-3 mb-2">
                         <span class="badge badge-delete px-3 py-2 fw-bold">DELETE</span>
-                        <code class="fs-5 text-danger font-mono">/report-closed/{cafe_id}?api-key={key}</code>
-                        <span class="text-secondary small ms-auto">Returns 200 OK or 403 Forbidden</span>
+                        <code class="fs-5 text-danger font-mono">/report-closed/{cafe_id}</code>
+                        <span class="text-secondary small ms-auto">Returns 200 OK, 403 Forbidden, or 404</span>
                     </div>
-                    <p class="text-secondary mb-2">Permanently deletes a cafe from the database. Requires header <code>api-key</code> or query param <code>api-key=TopSecretAPIKey</code>.</p>
-                    <pre class="bg-dark p-3 rounded-3 text-danger font-mono small mb-0">curl -X DELETE "http://127.0.0.1:5000/report-closed/1?api-key=TopSecretAPIKey"</pre>
+                    <p class="text-secondary mb-2">Permanently deletes a cafe from the database. Requires <code>api-key</code> via header or query parameter.</p>
+                    <pre class="bg-dark p-3 rounded-3 text-danger font-mono small mb-0"><span class="text-secondary"># 1. Custom Header Auth (Recommended)</span>
+curl -X DELETE http://127.0.0.1:5000/report-closed/1 \
+  -H "api-key: TopSecretAPIKey"
+
+<span class="text-secondary"># 2. Query Parameter Auth</span>
+curl -X DELETE "http://127.0.0.1:5000/report-closed/1?api-key=TopSecretAPIKey"</pre>
                 </div>
 
             </div>

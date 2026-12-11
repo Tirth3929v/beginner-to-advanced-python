@@ -136,11 +136,12 @@ def run_automated_tests():
     h_file = predictor.export_correlation_heatmap("test_heat.png")
     r_file = predictor.export_residuals_plot("test_res.png")
     assert os.path.exists(h_file) and os.path.exists(r_file)
-    try:
-        os.remove(h_file)
-        os.remove(r_file)
-    except Exception:
-        pass
+    for f in [h_file, r_file, h_file[:-4] + ".jpg"]:
+        if os.path.exists(f):
+            try:
+                os.remove(f)
+            except Exception:
+                pass
     print(" [PASS] 6. Seaborn heatmap and residual scatter graphics exported cleanly.")
 
     print("-" * 70)

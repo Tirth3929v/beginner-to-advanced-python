@@ -120,7 +120,14 @@ def post_new_cafe():
 
 @app.route("/update-price/<int:cafe_id>", methods=["PATCH"])
 def patch_price(cafe_id):
-    new_price = request.args.get("new_price") or (request.get_json(silent=True) or {}).get("new_price")
+    new_price = (
+        (request.get_json(silent=True) or {}).get("new_price")
+        or request.form.get("new_price")
+        or request.args.get("new_price")
+    )
+    if not new_price:
+        return jsonify(error={"Bad Request": "Please provide 'new_price' in the request body (JSON/form) or as a query parameter."}), 400
+
     cafe = db.session.get(Cafe, cafe_id)
     if cafe:
         cafe.coffee_price = new_price

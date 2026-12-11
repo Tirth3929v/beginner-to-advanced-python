@@ -59,6 +59,12 @@ class TinderBot:
             options.add_argument("--window-size=1280,900")
             options.add_argument("--log-level=3")
 
+            # Suppress browser geolocation and notification popups
+            options.add_experimental_option("prefs", {
+                "profile.default_content_setting_values.notifications": 1,
+                "profile.default_content_setting_values.geolocation": 1
+            })
+
             self.driver = webdriver.Chrome(options=options)
             return True
         except Exception as e:
@@ -105,21 +111,38 @@ class TinderBot:
                 body.send_keys(Keys.ARROW_RIGHT)
                 self.swipes_right += 1
                 print(f"[{i}/{target_swipes}] 👉 Swiped RIGHT!")
-                time.sleep(random.uniform(1.2, 2.5))
+                time.sleep(random.uniform(1.0, 1.8))
+
+                # Proactive check for "It's a Match!" modal overlay
+                try:
+                    match_btn = self.driver.find_element(
+                        By.XPATH,
+                        "//button[contains(., 'Keep Swiping') or contains(., 'Back to Tinder') or contains(., 'Say Something')]"
+                    )
+                    match_btn.click()
+                    self.matches_found += 1
+                    print("🎉 IT'S A MATCH! Detected and dismissed match popup!")
+                    time.sleep(1.0)
+                except NoSuchElementException:
+                    pass
+
+                # Check for upsell/survey popups ("Not interested", "Maybe Later", etc.)
+                try:
+                    upsell_btn = self.driver.find_element(
+                        By.XPATH,
+                        "//button[contains(., 'Not interested') or contains(., 'Maybe Later') or contains(., 'No Thanks')]"
+                    )
+                    upsell_btn.click()
+                except NoSuchElementException:
+                    pass
 
             except ElementClickInterceptedException:
-                print("⚠️ Modal detected (Match popup / App download prompt). Attempting dismiss...")
+                print("⚠️ Modal detected blocking interface. Sending ESCAPE to dismiss...")
                 try:
-                    dismiss_btn = self.driver.find_element(By.XPATH, '//button[contains(text(), "Not interested") or contains(text(), "Maybe Later")]')
-                    dismiss_btn.click()
-                    self.matches_found += 1
-                    print("🎉 Dismissed match popup! Continuing...")
-                except NoSuchElementException:
-                    try:
-                        body = self.driver.find_element(By.TAG_NAME, "body")
-                        body.send_keys(Keys.ESCAPE)
-                    except Exception:
-                        pass
+                    body = self.driver.find_element(By.TAG_NAME, "body")
+                    body.send_keys(Keys.ESCAPE)
+                except Exception:
+                    pass
                 time.sleep(1.5)
 
             except Exception as e:

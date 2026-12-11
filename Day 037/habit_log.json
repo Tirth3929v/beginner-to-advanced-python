@@ -2,5 +2,13 @@
     "20260917": {
         "quantity": 3.5,
         "unit": "hours"
+    },
+    "20260926": {
+        "quantity": 6.0,
+        "unit": "hours"
+    },
+    "20260925": {
+        "quantity": 5.0,
+        "unit": "hours"
     }
 }

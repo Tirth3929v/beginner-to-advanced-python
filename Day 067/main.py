@@ -103,23 +103,30 @@ def inspect_posts():
 
 def run_project():
     banner()
-    print("Choose an action:")
-    print(" 1) Run Automated RESTful Blog CRUD Test Suite")
-    print(" 2) Inspect Published Articles in SQLite Database")
-    print(" 3) Launch Live RESTful Blog Server (http://127.0.0.1:5000)")
-    print(" 4) Exit")
+    while True:
+        print("\nChoose an action:")
+        print(" 1) Run Automated RESTful Blog CRUD Test Suite")
+        print(" 2) Inspect Published Articles in SQLite Database")
+        print(" 3) Launch Live RESTful Blog Server (http://127.0.0.1:5000)")
+        print(" 4) Exit")
 
-    choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
+        choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
 
-    if choice == "1":
-        test_blog_crud()
-    elif choice == "2":
-        inspect_posts()
-    elif choice == "3":
-        print("\n🌐 Starting RESTful Blog Server on http://127.0.0.1:5000 ... (Press Ctrl+C to stop)")
-        app.run(debug=False, port=5000)
-    else:
-        print("Exiting. Happy coding!")
+        if choice == "1":
+            test_blog_crud()
+        elif choice == "2":
+            inspect_posts()
+        elif choice == "3":
+            print("\n🌐 Starting RESTful Blog Server on http://127.0.0.1:5000 ... (Press Ctrl+C to return to menu)")
+            try:
+                app.run(debug=False, port=5000, use_reloader=False)
+            except KeyboardInterrupt:
+                print("\n🛑 Flask server stopped. Returning to menu.")
+        elif choice == "4":
+            print("Exiting. Happy coding!")
+            break
+        else:
+            print("❌ Invalid selection. Please choose 1, 2, 3, or 4.")
 
 
 def main():

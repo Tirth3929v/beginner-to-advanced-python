@@ -90,23 +90,30 @@ def inspect_db():
 
 def run_project():
     banner()
-    print("Choose an action:")
-    print(" 1) Run Automated CRUD Lifecycle Verification (Create, Read, Update, Delete)")
-    print(" 2) Inspect Current SQLite Database Records")
-    print(" 3) Launch Live Flask Bookshelf Server (http://127.0.0.1:5000)")
-    print(" 4) Exit")
+    while True:
+        print("\nChoose an action:")
+        print(" 1) Run Automated CRUD Lifecycle Verification (Create, Read, Update, Delete)")
+        print(" 2) Inspect Current SQLite Database Records")
+        print(" 3) Launch Live Flask Bookshelf Server (http://127.0.0.1:5000)")
+        print(" 4) Exit")
 
-    choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
+        choice = input("\nEnter choice (1-4) [default: 1]: ").strip() or "1"
 
-    if choice == "1":
-        test_crud_operations()
-    elif choice == "2":
-        inspect_db()
-    elif choice == "3":
-        print("\n🌐 Starting Virtual Bookshelf Server on http://127.0.0.1:5000 ... (Press Ctrl+C to stop)")
-        app.run(debug=False, port=5000)
-    else:
-        print("Exiting. Happy coding!")
+        if choice == "1":
+            test_crud_operations()
+        elif choice == "2":
+            inspect_db()
+        elif choice == "3":
+            print("\n🌐 Starting Virtual Bookshelf Server on http://127.0.0.1:5000 ... (Press Ctrl+C to return to menu)")
+            try:
+                app.run(debug=False, port=5000, use_reloader=False)
+            except KeyboardInterrupt:
+                print("\n🛑 Flask server stopped. Returning to menu.")
+        elif choice == "4":
+            print("Exiting. Happy coding!")
+            break
+        else:
+            print("❌ Invalid selection. Please choose 1, 2, 3, or 4.")
 
 
 def main():

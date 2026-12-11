@@ -50,10 +50,12 @@ def export_charts(resampler: TrendResampler):
     print("\n🎨 Generating dual-axis financial correlation charts...")
     t_path = resampler.export_tesla_chart("tesla_trend.png")
     b_path = resampler.export_bitcoin_chart("bitcoin_resampled_trend.png")
-    print(f"✅ Exported Tesla chart to:")
-    print(f"   file:///{t_path.replace(os.sep, '/')}")
-    print(f"✅ Exported Bitcoin chart to:")
-    print(f"   file:///{b_path.replace(os.sep, '/')}\n")
+    print(f"✅ Exported Tesla charts (PNG & JPG) to:")
+    print(f"   • file:///{t_path.replace(os.sep, '/')}")
+    print(f"   • file:///{t_path[:-4].replace(os.sep, '/')}.jpg")
+    print(f"✅ Exported Bitcoin charts (PNG & JPG) to:")
+    print(f"   • file:///{b_path.replace(os.sep, '/')}")
+    print(f"   • file:///{b_path[:-4].replace(os.sep, '/')}.jpg\n")
 
 
 def run_automated_tests():
@@ -86,10 +88,13 @@ def run_automated_tests():
     # 5. Image export check
     test_img = resampler.export_tesla_chart("test_tesla.png")
     assert os.path.exists(test_img) and os.path.getsize(test_img) > 10000
-    try:
-        os.remove(test_img)
-    except Exception:
-        pass
+    for ext in (".png", ".jpg"):
+        candidate = test_img[:-4] + ext
+        if os.path.exists(candidate):
+            try:
+                os.remove(candidate)
+            except Exception:
+                pass
     print(" [PASS] 5. Matplotlib time-series dual-axis exporter rendered valid graphic.")
 
     print("-" * 70)

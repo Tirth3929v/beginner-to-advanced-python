@@ -48,5 +48,10 @@
         "city": "Sydney",
         "iataCode": "SYD",
         "lowestPrice": 599
+    },
+    {
+        "city": "warsow",
+        "iataCode": "WAW",
+        "lowestPrice": 300.0
     }
 ]
