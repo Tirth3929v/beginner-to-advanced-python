@@ -1,10 +1,10 @@
-Content-Type: multipart/alternative; boundary="===============2485951741839065230=="
+Content-Type: multipart/alternative; boundary="===============1377185725632882144=="
 MIME-Version: 1.0
 Subject: =?utf-8?q?=E2=9A=A1_TechPulse_Daily=3A_Your_Automated_Python_=26_Tech_Digest?=
 From: TechPulse Newsletter <newsletter@pythonbootcamp.internal>
 To: bob@test.org
 
---===============2485951741839065230==
+--===============1377185725632882144==
 Content-Type: text/plain; charset="utf-8"
 MIME-Version: 1.0
 Content-Transfer-Encoding: base64
@@ -27,7 +27,7 @@ aW5nIHByb21vdGlvbiBydWxlcyBhbmQgYmluYXJ5IEFCSSBzaW1wbGlmaWVzIEMtZXh0ZW5zaW9u
 IGludGVyb3BlcmFiaWxpdHkgYWNyb3NzIFBhbmRhcy4KVVJMOiBodHRwczovL251bXB5Lm9yZy9u
 ZXBzL25lcC0wMDUwLXNjYWxhci1wcm9tb3Rpb24uaHRtbAo=
 
---===============2485951741839065230==
+--===============1377185725632882144==
 Content-Type: text/html; charset="utf-8"
 MIME-Version: 1.0
 Content-Transfer-Encoding: base64
@@ -129,4 +129,4 @@ ZSBQeXRob24gQXV0b21hdGlvbiB8IEF1dG9tYXRlZCBEaWdlc3QgUGlwZWxpbmU8L3A+CiAgICAg
 ICAgICAgIDwvZGl2PgogICAgICAgICAgPC9kaXY+CiAgICAgICAgPC9ib2R5PgogICAgICAgIDwv
 aHRtbD4KICAgICAgICA=
 
---===============2485951741839065230==--
+--===============1377185725632882144==--

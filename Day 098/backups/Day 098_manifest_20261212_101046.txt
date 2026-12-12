@@ -1,0 +1,14 @@
+# BACKUP MANIFEST: Day 098_snapshot_20261212_101046.zip
+# Timestamp: 20261212_101046
+# Source: D:\Projects\Beginner-to-Advanced-Python\Day 098
+# ----------------------------------------------------
+07f58e67e629299321b940d4d576b5989d59f4b9121c2ea81edb060f5faba303  art.py
+a45578f54902ea4a927f5347272a9676c95af4e59b5d979974559a600de8fc0f  automation_engine.py
+16a99ec6c2cb32cf36aa4407b5fa198623a4c81d1705dcf7baf9663b6bdc706b  main.py
+6a0f782cfc9015420cdab6dc411dee0354da3a6d89a8937dcbcca4fdb25847cc  README.md
+f94ca5a3e965ca5eed82f82cbbc1a150b19951d00dca7b722699ce9e7a9d2035  backups\Day 098_snapshot_20261212_101046.zip
+654b93f61054e4ce90ed203bb8d556a6200d5f906cf3eca0620738d6dc18cbed  sandbox_test\Documents\notes.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  sandbox_test\Images\banner.png
+ee7035704a3eec2f1e834d5e03296f162f39aa8324d5ae68ee01cd84c6c57662  __pycache__\art.cpython-312.pyc
+e7db5369d20e95cdfde2a5fd79e19b9901ff24859696fcf3e478acd4d18929ce  __pycache__\automation_engine.cpython-312.pyc
+7327859d819c16566db05fbc2260dc6acee1d1f0f0aa761f8e0640abf6f4ae81  __pycache__\main.cpython-312.pyc
